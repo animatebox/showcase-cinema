@@ -1,0 +1,802 @@
+/* ==========================================================================
+   AnimateBox.dev — Section: Showcase - Cinema
+   Standalone styles (no framework). Works over file:// and http(s).
+
+   Composition: a full-screen stage of horizontal project slides (image +
+   index, title, category, year), a vertical thumbnail rail on the right and
+   a transparent header (logo / navigation / actions / theme switch) laid
+   over the stage. Dark / light themes with CSS variables.
+   ========================================================================== */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #141414;
+  transition: background-color 0.45s ease;
+}
+
+html[data-ab-theme="light"] body {
+  background-color: #f2f2f2;
+}
+
+/* --------------------------------------------------------------------------
+   1. Tokens
+   -------------------------------------------------------------------------- */
+.ab-showcase-cinema {
+  --ab-sc-bg: #141414;
+  --ab-sc-bg-soft: #1b1b1b;
+  --ab-sc-fg: #f4f4f4;
+  --ab-sc-fg-soft: rgba(244, 244, 244, 0.62);
+  --ab-sc-line: rgba(244, 244, 244, 0.4);
+  --ab-sc-line-mid: rgba(244, 244, 244, 0.2);
+  --ab-sc-line-soft: rgba(244, 244, 244, 0.1);
+  --ab-sc-solid-bg: #f4f4f4;
+  --ab-sc-solid-fg: #0f0f0f;
+  --ab-sc-focus: #f4f4f4;
+
+  --ab-sc-h: 100svh;
+  --ab-sc-pad-top: 7rem;
+  --ab-sc-pad-right: 8rem;
+  --ab-sc-pad-bottom: 4rem;
+  --ab-sc-pad-left: 6rem;
+  --ab-sc-gap: 4rem;
+  --ab-sc-head-pad: 3rem;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: var(--ab-sc-h);
+  overflow: hidden;
+  background-color: var(--ab-sc-bg);
+  color: var(--ab-sc-fg);
+  font-family: "DM Sans", "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+  touch-action: pan-y;
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.ab-showcase-cinema *,
+.ab-showcase-cinema *::before,
+.ab-showcase-cinema *::after {
+  box-sizing: border-box;
+}
+
+.ab-showcase-cinema[data-theme="light"],
+html[data-ab-theme="light"] .ab-showcase-cinema {
+  --ab-sc-bg: #f2f2f2;
+  --ab-sc-bg-soft: #fafafa;
+  --ab-sc-fg: #0f0f0f;
+  --ab-sc-fg-soft: rgba(15, 15, 15, 0.64);
+  --ab-sc-line: rgba(15, 15, 15, 0.4);
+  --ab-sc-line-mid: rgba(15, 15, 15, 0.2);
+  --ab-sc-line-soft: rgba(15, 15, 15, 0.1);
+  --ab-sc-solid-bg: #0f0f0f;
+  --ab-sc-solid-fg: #fafafa;
+  --ab-sc-focus: #0f0f0f;
+}
+
+:where(.ab-showcase-cinema) button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+:where(.ab-showcase-cinema) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(.ab-showcase-cinema) h2,
+:where(.ab-showcase-cinema) h3,
+:where(.ab-showcase-cinema) p,
+:where(.ab-showcase-cinema) ul {
+  margin: 0;
+  padding: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. Header (over the stage)
+   -------------------------------------------------------------------------- */
+.ab-showcase-cinema__header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 20;
+}
+
+.ab-showcase-cinema__header-inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 16px var(--ab-sc-head-pad) 0;
+}
+
+.ab-showcase-cinema__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  color: var(--ab-sc-fg);
+  transition: color 0.45s ease;
+}
+
+.ab-showcase-cinema__logo-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.ab-showcase-cinema .ab-sc-logo-layer {
+  fill: currentColor;
+  transition: fill 0.45s ease, opacity 0.45s ease;
+}
+
+.ab-showcase-cinema .ab-sc-logo-layer--back {
+  opacity: 0.16;
+}
+
+.ab-showcase-cinema .ab-sc-logo-layer--mid {
+  opacity: 0.4;
+}
+
+.ab-showcase-cinema .ab-sc-logo-layer--front {
+  opacity: 1;
+}
+
+.ab-showcase-cinema__wordmark {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.ab-showcase-cinema__wordmark .is-dim {
+  color: var(--ab-sc-fg-soft);
+  transition: color 0.45s ease;
+}
+
+.ab-showcase-cinema__nav {
+  justify-self: center;
+}
+
+.ab-showcase-cinema__nav ul {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  list-style: none;
+}
+
+.ab-showcase-cinema__nav-link {
+  position: relative;
+  display: inline-block;
+  padding: 9px 14px;
+  border-radius: 7px;
+  color: var(--ab-sc-fg);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  transition: color 0.45s ease, opacity 0.25s ease;
+}
+
+.ab-showcase-cinema__nav-link::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: 4px;
+  left: 14px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.ab-showcase-cinema__nav-link:hover,
+.ab-showcase-cinema__nav-link:focus-visible,
+.ab-showcase-cinema__nav-link.is-hover {
+  opacity: 0.68;
+}
+
+.ab-showcase-cinema__nav-link:hover::after,
+.ab-showcase-cinema__nav-link:focus-visible::after,
+.ab-showcase-cinema__nav-link.is-hover::after {
+  transform: scaleX(1);
+}
+
+.ab-showcase-cinema__actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 4px;
+}
+
+/* Pill buttons with a rolling label */
+.ab-showcase-cinema__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  transition: background-color 0.45s ease, color 0.45s ease,
+    border-color 0.45s ease, transform 0.35s ease;
+}
+
+.ab-showcase-cinema__pill--solid {
+  margin-left: 4px;
+  margin-right: 6px;
+  background-color: var(--ab-sc-solid-bg);
+  color: var(--ab-sc-solid-fg);
+}
+
+.ab-showcase-cinema__pill--outline {
+  border-color: var(--ab-sc-line-mid);
+  color: var(--ab-sc-fg);
+}
+
+.ab-showcase-cinema__pill:hover,
+.ab-showcase-cinema__pill:focus-visible,
+.ab-showcase-cinema__pill.is-hover {
+  transform: translateY(-2px);
+}
+
+.ab-showcase-cinema__pill--outline:hover,
+.ab-showcase-cinema__pill--outline:focus-visible,
+.ab-showcase-cinema__pill--outline.is-hover {
+  border-color: var(--ab-sc-fg);
+}
+
+.ab-showcase-cinema__pill-label {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 1em;
+  line-height: 1;
+}
+
+.ab-showcase-cinema__pill-text {
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.ab-showcase-cinema__pill-text + .ab-showcase-cinema__pill-text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateY(160%);
+}
+
+.ab-showcase-cinema__pill:hover .ab-showcase-cinema__pill-text:first-child,
+.ab-showcase-cinema__pill:focus-visible .ab-showcase-cinema__pill-text:first-child,
+.ab-showcase-cinema__pill.is-hover .ab-showcase-cinema__pill-text:first-child {
+  transform: translateY(-160%);
+}
+
+.ab-showcase-cinema__pill:hover .ab-showcase-cinema__pill-text + .ab-showcase-cinema__pill-text,
+.ab-showcase-cinema__pill:focus-visible .ab-showcase-cinema__pill-text + .ab-showcase-cinema__pill-text,
+.ab-showcase-cinema__pill.is-hover .ab-showcase-cinema__pill-text + .ab-showcase-cinema__pill-text {
+  transform: translateY(0);
+}
+
+/* Round icon buttons (theme switch) */
+.ab-showcase-cinema__icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--ab-sc-fg);
+  transition: background-color 0.3s ease, color 0.45s ease;
+}
+
+.ab-showcase-cinema__icon-btn:hover,
+.ab-showcase-cinema__icon-btn:focus-visible,
+.ab-showcase-cinema__icon-btn.is-hover {
+  background-color: var(--ab-sc-line-soft);
+}
+
+.ab-showcase-cinema__theme-icon {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  transition: opacity 0.35s ease, transform 0.45s ease;
+}
+
+.ab-showcase-cinema__theme-icon--sun {
+  width: 19px;
+  height: 19px;
+}
+
+.ab-showcase-cinema[data-theme="dark"] .ab-showcase-cinema__theme-icon--sun,
+.ab-showcase-cinema[data-theme="light"] .ab-showcase-cinema__theme-icon--moon {
+  opacity: 0;
+  transform: rotate(-40deg) scale(0.7);
+}
+
+/* Menu toggle (tablet / mobile) */
+.ab-showcase-cinema__menu-toggle {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--ab-sc-fg);
+  transition: background-color 0.3s ease, color 0.45s ease;
+}
+
+.ab-showcase-cinema__menu-toggle:hover,
+.ab-showcase-cinema__menu-toggle:focus-visible {
+  background-color: var(--ab-sc-line-soft);
+}
+
+.ab-showcase-cinema__menu-toggle span {
+  display: block;
+  width: 18px;
+  height: 1.6px;
+  border-radius: 2px;
+  background-color: currentColor;
+  transition: transform 0.3s ease;
+}
+
+.ab-showcase-cinema.is-menu-open .ab-showcase-cinema__menu-toggle span:first-child {
+  transform: translateY(3.8px) rotate(45deg);
+}
+
+.ab-showcase-cinema.is-menu-open .ab-showcase-cinema__menu-toggle span:last-child {
+  transform: translateY(-3.8px) rotate(-45deg);
+}
+
+/* --------------------------------------------------------------------------
+   3. Stage + project slides (Horizontal Cinema)
+   -------------------------------------------------------------------------- */
+.ab-showcase-cinema__list {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ab-showcase-cinema__project {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--ab-sc-gap);
+  width: 100%;
+  height: 100%;
+  padding: var(--ab-sc-pad-top) var(--ab-sc-pad-right) var(--ab-sc-pad-bottom)
+    var(--ab-sc-pad-left);
+  will-change: transform;
+}
+
+.ab-showcase-cinema__project-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: calc(var(--ab-sc-h) - 11rem);
+  overflow: hidden;
+}
+
+.ab-showcase-cinema__project-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transform: scale(1.5);
+  will-change: transform;
+}
+
+.ab-showcase-cinema__project-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  min-width: 0;
+}
+
+.ab-showcase-cinema__project-num {
+  display: inline-block;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ab-sc-line);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  transition: border-color 0.45s ease;
+}
+
+.ab-showcase-cinema__project-title {
+  max-width: 12ch;
+  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.ab-showcase-cinema__project-meta-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* --------------------------------------------------------------------------
+   4. Rail (vertical thumbnails)
+   -------------------------------------------------------------------------- */
+.ab-showcase-cinema__rail {
+  position: absolute;
+  top: 50%;
+  right: 1.5rem;
+  z-index: 5;
+  width: 80px;
+  height: 360px;
+  overflow: hidden;
+  transform: translateY(-50%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.ab-showcase-cinema__rail-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ab-showcase-cinema__rail-item {
+  position: absolute;
+  top: calc(50% - 30px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  height: 60px;
+  padding: 0 0.5rem;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+
+.ab-showcase-cinema__rail-item:hover,
+.ab-showcase-cinema__rail-item.is-hover {
+  opacity: 0.85;
+}
+
+.ab-showcase-cinema__rail-item.is-active {
+  opacity: 1;
+}
+
+.ab-showcase-cinema__rail-thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--ab-sc-line-mid);
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.ab-showcase-cinema__rail-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.ab-showcase-cinema__rail-item.is-active .ab-showcase-cinema__rail-thumb {
+  border-color: var(--ab-sc-fg);
+  transform: scale(1.06);
+}
+
+.ab-showcase-cinema__rail-index {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  opacity: 0.8;
+}
+
+.ab-showcase-cinema__rail-item.is-active .ab-showcase-cinema__rail-index {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   5. No-JS fallback — the project source list reads as a plain list
+   -------------------------------------------------------------------------- */
+.ab-showcase-cinema__source {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 1.25rem;
+  padding: var(--ab-sc-pad-top) var(--ab-sc-pad-right) var(--ab-sc-pad-bottom)
+    var(--ab-sc-pad-left);
+}
+
+.ab-showcase-cinema__source-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ab-sc-line-soft);
+}
+
+.ab-showcase-cinema__source-title {
+  margin-right: auto;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.ab-showcase-cinema__source-category,
+.ab-showcase-cinema__source-year {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.ab-showcase-cinema.ab-sc--js .ab-showcase-cinema__source {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   6. Focus
+   -------------------------------------------------------------------------- */
+.ab-showcase-cinema a:focus-visible,
+.ab-showcase-cinema button:focus-visible {
+  outline: 2px solid var(--ab-sc-focus);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1399.98px) {
+  .ab-showcase-cinema {
+    --ab-sc-head-pad: 2.5rem;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .ab-showcase-cinema__header-inner {
+    grid-template-columns: auto 1fr;
+    min-height: 60px;
+  }
+
+  .ab-showcase-cinema__nav {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: none;
+    justify-self: stretch;
+    padding: 8px var(--ab-sc-head-pad) 18px;
+    border-bottom: 1px solid var(--ab-sc-line-mid);
+    background-color: var(--ab-sc-bg-soft);
+    transition: background-color 0.45s ease;
+  }
+
+  .ab-showcase-cinema.is-menu-open .ab-showcase-cinema__nav {
+    display: block;
+  }
+
+  .ab-showcase-cinema__nav ul {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .ab-showcase-cinema__nav li + li {
+    border-top: 1px solid var(--ab-sc-line-soft);
+  }
+
+  .ab-showcase-cinema__nav-link {
+    display: block;
+    padding: 14px 2px;
+    font-size: 16px;
+  }
+
+  .ab-showcase-cinema__nav-link::after {
+    display: none;
+  }
+
+  .ab-showcase-cinema__actions {
+    grid-column: 2;
+  }
+
+  .ab-showcase-cinema__menu-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .ab-showcase-cinema {
+    --ab-sc-head-pad: 1.5rem;
+    --ab-sc-pad-top: 5rem;
+    --ab-sc-pad-right: 5rem;
+    --ab-sc-pad-bottom: 2rem;
+    --ab-sc-pad-left: 1.25rem;
+    --ab-sc-gap: 1.5rem;
+  }
+
+  .ab-showcase-cinema__pill--outline {
+    display: none;
+  }
+
+  .ab-showcase-cinema__project {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .ab-showcase-cinema__project-frame {
+    max-height: calc(var(--ab-sc-h) * 0.55);
+  }
+
+  .ab-showcase-cinema__project-title {
+    font-size: clamp(2rem, 11vw, 3.5rem);
+  }
+
+  .ab-showcase-cinema__rail {
+    right: 0.5rem;
+    width: 56px;
+    height: 280px;
+  }
+
+  .ab-showcase-cinema__rail-thumb {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ab-showcase-cinema__rail-index {
+    display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ab-showcase-cinema {
+    --ab-sc-head-pad: 1.25rem;
+  }
+
+  .ab-showcase-cinema__pill {
+    padding: 11px 18px;
+  }
+}
+
+@media (max-width: 574.98px) {
+  .ab-showcase-cinema {
+    --ab-sc-head-pad: 1rem;
+    --ab-sc-pad-top: 4.5rem;
+    --ab-sc-pad-right: 4rem;
+    --ab-sc-pad-bottom: 1.5rem;
+    --ab-sc-pad-left: 1rem;
+    --ab-sc-gap: 1rem;
+  }
+
+  .ab-showcase-cinema__wordmark {
+    font-size: 20px;
+  }
+
+  .ab-showcase-cinema__logo-mark {
+    width: 27px;
+    height: 27px;
+  }
+
+  .ab-showcase-cinema__pill--solid {
+    display: none;
+  }
+
+  .ab-showcase-cinema__project-frame {
+    max-height: calc(var(--ab-sc-h) * 0.5);
+  }
+
+  .ab-showcase-cinema__project-title {
+    font-size: clamp(1.75rem, 12vw, 2.75rem);
+  }
+
+  .ab-showcase-cinema__project-num,
+  .ab-showcase-cinema__project-meta-bottom {
+    font-size: 0.65rem;
+  }
+
+  .ab-showcase-cinema__rail {
+    right: 0.25rem;
+    width: 48px;
+    height: 240px;
+  }
+
+  .ab-showcase-cinema__rail-thumb {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ab-showcase-cinema__rail-index {
+    font-size: 0.6rem;
+  }
+}
+
+/* Short viewports (desktop): tighten the vertical rhythm so the slide fits */
+@media (min-width: 992px) and (max-height: 800px) {
+  .ab-showcase-cinema {
+    --ab-sc-pad-top: 6rem;
+    --ab-sc-pad-bottom: 2.5rem;
+    --ab-sc-gap: 3rem;
+  }
+
+  .ab-showcase-cinema__project-frame {
+    max-height: calc(var(--ab-sc-h) - 8.5rem);
+  }
+
+  .ab-showcase-cinema__project-title {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .ab-showcase-cinema__rail {
+    height: 300px;
+  }
+}
+
+/* Short viewports (mobile / tablet): give the title row a little more room */
+@media (max-width: 991.98px) and (max-height: 700px) {
+  .ab-showcase-cinema {
+    --ab-sc-pad-top: 4.5rem;
+    --ab-sc-pad-bottom: 1rem;
+  }
+
+  .ab-showcase-cinema__project-frame {
+    max-height: calc(var(--ab-sc-h) * 0.45);
+  }
+
+  .ab-showcase-cinema__project-title {
+    font-size: clamp(1.5rem, 9vw, 2.5rem);
+  }
+
+  .ab-showcase-cinema__rail {
+    height: 200px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Reduced motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ab-showcase-cinema,
+  .ab-showcase-cinema * {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
